@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: #161616;
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+    overflow: hidden;
+    color: #d6d6d6;
+    font-size: 13px;
+  }
+  #root { height: 100%; }
+  .sidebar {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #242424;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 16px 12px;
+    color: #f0f0f0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .brand-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #f5f5f5;
+    color: #0a0a0a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 8px 12px;
+  }
+  .scroll::-webkit-scrollbar { width: 8px; }
+  .scroll::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 4px; }
+  .section-title {
+    padding: 14px 10px 6px;
+    color: #7a7a7a;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 10px;
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    color: #c9c9c9;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+  .item:hover { background: #232323; color: #ffffff; }
+  .item svg { width: 15px; height: 15px; flex: none; color: #8f8f8f; }
+  .item .favicon {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    border-radius: 3px;
+  }
+  .item .label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .item .time { color: #6a6a6a; font-size: 11px; flex: none; }
+  .empty { padding: 8px 10px; color: #616161; font-size: 12px; }
+  .account {
+    border-top: 1px solid #242424;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #2f2f2f;
+    color: #e8e8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex: none;
+  }
+  .account .info { flex: 1; overflow: hidden; }
+  .account .name { color: #ececec; font-size: 13px; }
+  .account .plan { color: #7a7a7a; font-size: 11px; }
+  .gear {
+    background: transparent;
+    border: none;
+    color: #8f8f8f;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+  }
+  .gear:hover { background: #232323; color: #ffffff; }
+  .gear svg { width: 16px; height: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+new QWebChannel(qt.webChannelTransport, function (channel) {
+  const bridge = channel.objects.bridge;
+  const e = React.createElement;
+
+  function icon(paths) {
+    return e("svg", { viewBox: "0 0 24 24", fill: "none",
+      stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round",
+      strokeLinejoin: "round" }, paths);
+  }
+
+  const icons = {
+    clock: icon([e("circle", { key: 1, cx: 12, cy: 12, r: 9 }),
+      e("path", { key: 2, d: "M12 7v5l3 3" })]),
+    settings: icon([e("circle", { key: 1, cx: 12, cy: 12, r: 3 }),
+      e("path", { key: 2, d: "M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" })]),
+  };
+
+  const savedTabs = [
+    { title: "Google", url: "https://www.google.com" },
+    { title: "GitHub", url: "https://github.com" },
+    { title: "YouTube", url: "https://www.youtube.com" },
+    { title: "Cursor Docs", url: "https://docs.cursor.com" },
+    { title: "Hacker News", url: "https://news.ycombinator.com" },
+  ];
+
+  function Favicon(url) {
+    const domain = new URL(url).hostname;
+    return e("img", {
+      className: "favicon",
+      src: "https://www.google.com/s2/favicons?domain=" + domain + "&sz=32",
+      alt: "",
+      onError: function (ev) {
+        // Fall back to a bookmark glyph if the favicon fails to load
+        ev.target.outerHTML =
+          '<svg class="favicon" viewBox="0 0 24 24" fill="none" stroke="#8f8f8f"' +
+          ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M6 3h12v18l-6-4-6 4z"/></svg>';
+      },
+    });
+  }
+
+  function Sidebar() {
+    const [history, setHistory] = React.useState([]);
+
+    React.useEffect(function () {
+      bridge.historyChanged.connect(function (json) {
+        setHistory(JSON.parse(json));
+      });
+      bridge.requestHistory();
+    }, []);
+
+    function Item(iconEl, label, onClick) {
+      return e("button", { className: "item", onClick: onClick, key: label },
+        iconEl,
+        e("span", { className: "label" }, label));
+    }
+
+    return e("div", { className: "sidebar" },
+      e("div", { className: "brand" },
+        e("div", { className: "brand-logo" }, "F"),
+        "FreeBrowse"),
+      e("div", { className: "scroll" },
+        e("div", { className: "section-title" }, "Saved Tabs"),
+        savedTabs.map(function (t) {
+          return Item(Favicon(t.url), t.title, function () { bridge.navigate(t.url); });
+        }),
+        e("div", { className: "section-title" }, "History"),
+        history.length === 0
+          ? e("div", { className: "empty" }, "No history yet")
+          : history.map(function (h, i) {
+              return e("button", { className: "item", key: i,
+                  onClick: function () { bridge.navigate(h.url); },
+                  title: h.url },
+                icons.clock,
+                e("span", { className: "label" }, h.title || h.url),
+                e("span", { className: "time" }, h.time));
+            })),
+      e("div", { className: "account" },
+        e("div", { className: "avatar" }, "N"),
+        e("div", { className: "info" },
+          e("div", { className: "name" }, "Nish Patel"),
+          e("div", { className: "plan" }, "Pro Plan")),
+        e("button", { className: "gear", title: "Settings" }, icons.settings)));
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(e(Sidebar));
+});
+</script>
+</body>
+</html>
